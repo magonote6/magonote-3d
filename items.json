@@ -1,0 +1,14 @@
+[
+  {
+    "id": "sample-chair",
+    "name": "見本：椅子（動作確認用）",
+    "sample": true,
+    "note": "これはページの動きを確かめるための見本です。3Dモデルは Khronos の公開サンプル（SheenChair, CC BY 4.0, Wayfair）を使っています。",
+    "size": { "w": 0, "d": 0, "h": 0 },
+    "model": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/SheenChair/glTF-Binary/SheenChair.glb",
+    "iosModel": "",
+    "poster": "",
+    "storesUrl": "",
+    "sold": false
+  }
+]
