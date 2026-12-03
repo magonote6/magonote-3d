@@ -89,6 +89,20 @@ async function renderItem() {
     ? el('a', { class: 'buy', href: item.storesUrl, text: 'この品を購入する（STORES）' })
     : el('span', { class: 'buy disabled', text: item.sold ? '売約済みです' : '販売ページは準備中です' });
 
+  // ショート動画（音なし・自動再生・くり返し。音を出したい人は操作バーから）
+  let video = null;
+  if (item.video) {
+    const v = el('video', {
+      src: absUrl(item.video, base),
+      poster: item.videoPoster ? absUrl(item.videoPoster, base) : null,
+      autoplay: true, muted: true, loop: true, playsinline: true, controls: true,
+      preload: 'metadata',
+      'aria-label': `${item.name}の動画`,
+    });
+    v.muted = true; // JSで作った動画は、属性だけでは音なしにならないため
+    video = el('section', { class: 'video-box' }, [el('h2', { text: '動画で見る' }), v]);
+  }
+
   const qr = el('div', { class: 'qr' }, [el('div', { id: 'qr' }), el('p', { text: 'スマートフォンで読み取ると、ARでお部屋に置いて見られます' })]);
 
   const left = el('div', {}, [
@@ -105,6 +119,7 @@ async function renderItem() {
       el('div', { class: 'inapp' + (isInAppBrowser() ? ' show' : ''), text: 'Instagram・LINEなどのアプリの中では、ARが動かないことがあります。右上のメニューから「Safariで開く」（Androidは「Chromeで開く」）を選んでください。' }),
       box,
       el('p', { class: 'hint', text: 'ドラッグで回転・ピンチでズームできます' }),
+      video,
       el('div', { class: 'info' }, [left, right]),
     ]),
   );
