@@ -21,9 +21,8 @@
     "unlisted": true,
     "note": "",
     "size": {
-      "w": 0,
-      "d": 0,
-      "h": 0
+      "dia": 100.5,
+      "h": 64
     },
     "model": "model.glb",
     "iosModel": "",

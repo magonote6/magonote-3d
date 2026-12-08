@@ -45,6 +45,8 @@ async function renderItem() {
     document.head.append(el('meta', { name: 'robots', content: 'noindex, nofollow' }));
   }
   const base = location.href;
+  const round = item.size && item.size.dia > 0; // 丸いものは直径で表示する
+  if (round) { item.size.w = item.size.dia; item.size.d = item.size.dia; }
   const hasSize = item.size && item.size.w > 0;
 
   // 3Dビュー
@@ -80,11 +82,16 @@ async function renderItem() {
   // 情報欄
   const sizeBlock = hasSize
     ? el('div', { class: 'size' }, [
-        el('dl', {}, [
-          el('dt', { text: '幅' }), el('dd', { text: cm(item.size.w) }),
-          el('dt', { text: '奥行' }), el('dd', { text: cm(item.size.d) }),
-          el('dt', { text: '高さ' }), el('dd', { text: cm(item.size.h) }),
-        ]),
+        el('dl', {}, round
+          ? [
+              el('dt', { text: '直径' }), el('dd', { text: cm(item.size.dia) }),
+              el('dt', { text: '高さ' }), el('dd', { text: cm(item.size.h) }),
+            ]
+          : [
+              el('dt', { text: '幅' }), el('dd', { text: cm(item.size.w) }),
+              el('dt', { text: '奥行' }), el('dd', { text: cm(item.size.d) }),
+              el('dt', { text: '高さ' }), el('dd', { text: cm(item.size.h) }),
+            ]),
         el('p', { class: 'note', text: 'ARでは、この寸法の実物大で表示されます。置きたい場所に合わせてご確認ください。' }),
       ])
     : null;
