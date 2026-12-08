@@ -40,6 +40,10 @@ async function renderItem() {
   if (!item) { main.textContent = 'この品のページは見つかりませんでした。'; return; }
 
   document.title = `${item.name}｜3Dで見る｜孫ノ手`;
+  if (item.unlisted) {
+    // 限定公開：検索エンジンに載せない（一覧にも出さない）
+    document.head.append(el('meta', { name: 'robots', content: 'noindex, nofollow' }));
+  }
   const base = location.href;
   const hasSize = item.size && item.size.w > 0;
 
@@ -115,6 +119,7 @@ async function renderItem() {
   main.replaceChildren(
     el('section', { class: 'item' }, [
       item.sample ? el('span', { class: 'badge-sample', text: '見本ページ' }) : null,
+      item.unlisted && !item.sample ? el('span', { class: 'badge-sample', text: '限定公開（確認用）' }) : null,
       el('h1', { text: item.name }),
       el('div', { class: 'inapp' + (isInAppBrowser() ? ' show' : ''), text: 'Instagram・LINEなどのアプリの中では、ARが動かないことがあります。右上のメニューから「Safariで開く」（Androidは「Chromeで開く」）を選んでください。' }),
       box,
@@ -152,7 +157,8 @@ async function renderItem() {
 
 async function renderList() {
   const grid = document.getElementById('grid');
-  const items = (await loadItems()).filter((x) => !x.sample || new URLSearchParams(location.search).has('all'));
+  const showAll = new URLSearchParams(location.search).has('all');
+  const items = (await loadItems()).filter((x) => showAll || (!x.sample && !x.unlisted));
   if (!items.length) { grid.replaceWith(el('p', { class: 'note', text: '3Dでご覧いただける品を準備中です。' })); return; }
   grid.replaceChildren(...items.map((x) => el('a', { class: 'card', href: `${ROOT}items/${x.id}/` }, [
     el('div', { class: 'thumb' }, [x.poster ? el('img', { src: `${ROOT}items/${x.id}/${x.poster}`, alt: '' }) : document.createTextNode('3D')]),
