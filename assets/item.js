@@ -54,12 +54,6 @@ function showOpenGuide() {
   const app = appName();
   const browser = IS_IOS ? 'Safari' : 'Chrome';
   const menuAtBottom = app === 'LINE'; // LINEは右下、Instagramなどは右上に「…」がある
-  const copyBtn = el('button', { class: 'og-copy', type: 'button', text: 'このページのリンクをコピー' });
-  copyBtn.addEventListener('click', async () => {
-    const url = location.href.split('?')[0];
-    try { await navigator.clipboard.writeText(url); copyBtn.textContent = 'コピーしました。' + browser + 'に貼り付けて開いてください'; }
-    catch { window.prompt('このリンクをコピーして、' + browser + 'で開いてください', url); }
-  });
   const closeBtn = el('button', { class: 'og-close', type: 'button', text: '閉じる' });
   const box = el('div', { class: 'open-guide' + (menuAtBottom ? ' bottom' : '') }, [
     el('div', { class: 'og-arrow', text: menuAtBottom ? '↘' : '↗' }),
@@ -67,7 +61,6 @@ function showOpenGuide() {
       el('strong', { text: `ARは${browser}で開くと使えます` }),
       el('p', { text: manualSteps() }),
       el('p', { class: 'og-sub', text: `${browser}に切り替わったら、もう一度「ARで部屋に置く（実物大）」を押してください。` }),
-      copyBtn,
       closeBtn,
     ]),
   ]);

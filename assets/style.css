@@ -103,6 +103,5 @@ model-viewer { width: 100%; height: min(70vh, 560px); background: transparent; -
 .og-card strong { display: block; font-size: 18px; margin-bottom: 8px; }
 .og-card p { margin: 0 0 8px; font-size: 16px; line-height: 1.7; }
 .og-card .og-sub { color: var(--sub); font-size: 14px; }
-.og-copy, .og-close { display: block; width: 100%; margin-top: 10px; padding: 12px; border-radius: 999px; font-size: 15px; font-weight: 600; cursor: pointer; }
-.og-copy { background: var(--ink); color: #fff; border: 0; }
+.og-close { display: block; width: 100%; margin-top: 10px; padding: 12px; border-radius: 999px; font-size: 15px; font-weight: 600; cursor: pointer; }
 .og-close { background: #fff; color: var(--ink); border: 1px solid var(--line); }
