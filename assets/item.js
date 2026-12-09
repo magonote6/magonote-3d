@@ -48,6 +48,34 @@ function manualSteps() {
   return '画面の「…」メニューから「ブラウザで開く」（iPhoneは「Safariで開く」）を選んでください。';
 }
 
+// ブラウザに切り替わらなかったときの案内（画面いっぱいに表示）
+function showOpenGuide() {
+  if (document.querySelector('.open-guide')) return;
+  const app = appName();
+  const browser = IS_IOS ? 'Safari' : 'Chrome';
+  const menuAtBottom = app === 'LINE'; // LINEは右下、Instagramなどは右上に「…」がある
+  const copyBtn = el('button', { class: 'og-copy', type: 'button', text: 'このページのリンクをコピー' });
+  copyBtn.addEventListener('click', async () => {
+    const url = location.href.split('?')[0];
+    try { await navigator.clipboard.writeText(url); copyBtn.textContent = 'コピーしました。' + browser + 'に貼り付けて開いてください'; }
+    catch { window.prompt('このリンクをコピーして、' + browser + 'で開いてください', url); }
+  });
+  const closeBtn = el('button', { class: 'og-close', type: 'button', text: '閉じる' });
+  const box = el('div', { class: 'open-guide' + (menuAtBottom ? ' bottom' : '') }, [
+    el('div', { class: 'og-arrow', text: menuAtBottom ? '↘' : '↗' }),
+    el('div', { class: 'og-card' }, [
+      el('strong', { text: `ARは${browser}で開くと使えます` }),
+      el('p', { text: manualSteps() }),
+      el('p', { class: 'og-sub', text: `${browser}に切り替わったら、もう一度「ARで部屋に置く（実物大）」を押してください。` }),
+      copyBtn,
+      closeBtn,
+    ]),
+  ]);
+  closeBtn.addEventListener('click', () => box.remove());
+  box.addEventListener('click', (e) => { if (e.target === box) box.remove(); });
+  document.body.append(box);
+}
+
 function cm(v) { return `${v}cm`; }
 
 function el(tag, attrs = {}, children = []) {
@@ -117,9 +145,15 @@ async function renderItem() {
   // アプリの中のブラウザではARが動かないので、ブラウザに切り替えるボタンを出す
   const inApp = isInAppBrowser();
   const openOutBtn = inApp && (IS_IOS || IS_ANDROID)
-    ? el('a', { class: 'ar-btn ar-out', href: externalBrowserUrl(), text: IS_IOS ? 'Safariで開いてARを使う' : 'Chromeで開いてARを使う' })
+    ? el('a', { class: 'ar-btn ar-out', href: externalBrowserUrl(), text: 'ARで部屋に置く（実物大）' }) // 見た目は通常のARボタンと同じ。押すとSafari／Chromeに切り替わる
     : null;
-  if (openOutBtn) arBtn.style.display = 'none'; // ボタンが重ならないように
+  if (openOutBtn) {
+    arBtn.style.display = 'none'; // ボタンが重ならないように
+    // Instagram（iPhone）などはSafariへの切り替えを受け付けない。押しても画面が残っていたら、開き直し方を表示する
+    openOutBtn.addEventListener('click', () => {
+      setTimeout(() => { if (document.visibilityState === 'visible') showOpenGuide(); }, 1200);
+    });
+  }
 
   const box = el('div', { class: 'viewer-box' }, [
     item.sold ? el('div', { class: 'sold-band', text: '売約済' }) : null,
@@ -127,12 +161,13 @@ async function renderItem() {
     openOutBtn,
   ]);
 
-  const inAppNotice = inApp
-    ? el('div', { class: 'inapp show' }, [
-        el('strong', { text: `${appName()}の中では、AR（お部屋に置く機能）が使えません` }),
-        el('p', { text: `下の「${IS_IOS ? 'Safari' : 'Chrome'}で開いてARを使う」を押してください。うまく開かないときは、${manualSteps()}` }),
-      ])
-    : null;
+  // ARの注意書き（いつも表示する）
+  const arNotice = el('div', { class: 'ar-notice' }, [
+    el('strong', { text: '※ARをお使いのお客様へ' }),
+    el('p', { text: 'ARは、スマートフォンに最初から入っているブラウザ（iPhoneはSafari、AndroidはChrome）でお使いください。' }),
+    el('p', { text: 'LINE・Instagram・Yahoo!などのアプリの中で開くと、ARが動かないことがあります。動かないときは、このページをSafariまたはChromeで開き直してください。' }),
+    inApp ? el('p', { class: 'ar-notice-how', text: `開き直し方：${manualSteps()}` }) : null,
+  ]);
 
   const arGuide = el('details', { class: 'ar-guide' }, [
     el('summary', { text: 'ARの使い方' }),
@@ -194,9 +229,9 @@ async function renderItem() {
       item.sample ? el('span', { class: 'badge-sample', text: '見本ページ' }) : null,
       item.unlisted && !item.sample ? el('span', { class: 'badge-sample', text: '限定公開（確認用）' }) : null,
       el('h1', { text: item.name }),
-      inAppNotice,
       box,
       el('p', { class: 'hint', text: 'ドラッグで回転・ピンチでズームできます' }),
+      arNotice,
       arGuide,
       video,
       el('div', { class: 'info' }, [left, right]),
