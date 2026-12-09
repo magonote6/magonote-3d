@@ -34,6 +34,13 @@ a { color: inherit; }
   padding: 12px 14px; margin: 16px 0 0; font-size: 14px;
 }
 .inapp.show { display: block; }
+.inapp strong { display: block; font-size: 17px; margin-bottom: 4px; }
+.inapp p { margin: 0; font-size: 15px; }
+.ar-out { text-decoration: none; background: var(--accent); font-size: 16px; padding: 14px 24px; }
+.ar-guide { margin: 12px 0 0; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: 14px; }
+.ar-guide summary { cursor: pointer; font-weight: 600; }
+.ar-guide ol { margin: 8px 0; padding-left: 1.4em; }
+.ar-guide p { margin: 6px 0 0; color: var(--sub); }
 
 /* item page */
 .item { padding-top: 20px; }

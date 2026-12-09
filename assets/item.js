@@ -3,9 +3,49 @@
 
 const ROOT = document.querySelector('meta[name="site-root"]')?.content || '/';
 
+const UA = navigator.userAgent || '';
+const IS_LINE = /\bLine\//i.test(UA);
+const IS_IOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_ANDROID = /Android/i.test(UA);
+
 function isInAppBrowser() {
-  const ua = navigator.userAgent || '';
-  return /Instagram|FBAN|FBAV|Line\/|YJApp|Twitter|TikTok|musical_ly/i.test(ua);
+  return /Instagram|FBAN|FBAV|FB_IAB|Line\/|YJApp|Twitter|TikTok|musical_ly|BytedanceWebview/i.test(UA);
+}
+
+function appName() {
+  if (/Instagram/i.test(UA)) return 'Instagram';
+  if (IS_LINE) return 'LINE';
+  if (/FBAN|FBAV|FB_IAB/i.test(UA)) return 'Facebook';
+  if (/TikTok|musical_ly|BytedanceWebview/i.test(UA)) return 'TikTok';
+  if (/Twitter/i.test(UA)) return 'X';
+  return 'アプリ';
+}
+
+// LINEの中で開かれたら、LINE公式の仕組み（openExternalBrowser=1）で、いつものブラウザに開き直す
+if (IS_LINE) {
+  const u = new URL(location.href);
+  if (!u.searchParams.has('openExternalBrowser')) {
+    u.searchParams.set('openExternalBrowser', '1');
+    location.replace(u.toString());
+  }
+}
+
+// アプリの中のブラウザから、Safari／Chromeを呼び出すためのアドレス
+function externalBrowserUrl() {
+  const u = new URL(location.href);
+  u.searchParams.delete('openExternalBrowser');
+  if (IS_IOS) return 'x-safari-' + u.toString(); // iOSでSafariを開く（x-safari-https://…）
+  if (IS_ANDROID) {
+    return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u.toString())};end`;
+  }
+  return u.toString();
+}
+
+function manualSteps() {
+  const app = appName();
+  if (app === 'Instagram') return IS_IOS ? '右上の「…」を押して「外部ブラウザで開く」を選んでください。' : '右上の「︙」を押して「Chromeで開く」（または「ブラウザで開く」）を選んでください。';
+  if (app === 'LINE') return '右下（または右上）の「…」を押して「ブラウザで開く」を選んでください。';
+  return '画面の「…」メニューから「ブラウザで開く」（iPhoneは「Safariで開く」）を選んでください。';
 }
 
 function cm(v) { return `${v}cm`; }
@@ -74,9 +114,35 @@ async function renderItem() {
   const arBtn = el('button', { slot: 'ar-button', class: 'ar-btn', text: 'ARで部屋に置く（実物大）' });
   mv.append(arBtn);
 
+  // アプリの中のブラウザではARが動かないので、ブラウザに切り替えるボタンを出す
+  const inApp = isInAppBrowser();
+  const openOutBtn = inApp && (IS_IOS || IS_ANDROID)
+    ? el('a', { class: 'ar-btn ar-out', href: externalBrowserUrl(), text: IS_IOS ? 'Safariで開いてARを使う' : 'Chromeで開いてARを使う' })
+    : null;
+  if (openOutBtn) arBtn.style.display = 'none'; // ボタンが重ならないように
+
   const box = el('div', { class: 'viewer-box' }, [
     item.sold ? el('div', { class: 'sold-band', text: '売約済' }) : null,
     mv,
+    openOutBtn,
+  ]);
+
+  const inAppNotice = inApp
+    ? el('div', { class: 'inapp show' }, [
+        el('strong', { text: `${appName()}の中では、AR（お部屋に置く機能）が使えません` }),
+        el('p', { text: `下の「${IS_IOS ? 'Safari' : 'Chrome'}で開いてARを使う」を押してください。うまく開かないときは、${manualSteps()}` }),
+      ])
+    : null;
+
+  const arGuide = el('details', { class: 'ar-guide' }, [
+    el('summary', { text: 'ARの使い方' }),
+    el('ol', {}, [
+      el('li', { text: '「ARで部屋に置く」を押し、スマートフォンをゆっくり動かして床を映します' }),
+      el('li', { text: '家具が現れたら、1本指でなぞって置きたい場所へ動かします' }),
+      el('li', { text: '2本指でひねると、向きを変えられます' }),
+    ]),
+    el('p', { text: '大きさは実物大に固定しています（拡大・縮小はできません）。' }),
+    el('p', { text: 'お部屋の家具と比べるときは、家具のすぐ横に並べ、同じくらいの距離から見てください。手前に置くと、遠近感で実物より大きく見えます。' }),
   ]);
 
   // 情報欄
@@ -128,9 +194,10 @@ async function renderItem() {
       item.sample ? el('span', { class: 'badge-sample', text: '見本ページ' }) : null,
       item.unlisted && !item.sample ? el('span', { class: 'badge-sample', text: '限定公開（確認用）' }) : null,
       el('h1', { text: item.name }),
-      el('div', { class: 'inapp' + (isInAppBrowser() ? ' show' : ''), text: 'Instagram・LINEなどのアプリの中では、ARが動かないことがあります。右上のメニューから「Safariで開く」（Androidは「Chromeで開く」）を選んでください。' }),
+      inAppNotice,
       box,
       el('p', { class: 'hint', text: 'ドラッグで回転・ピンチでズームできます' }),
+      arGuide,
       video,
       el('div', { class: 'info' }, [left, right]),
     ]),
