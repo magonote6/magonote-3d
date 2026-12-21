@@ -49,5 +49,23 @@
     "videoPoster": "video.jpg",
     "storesUrl": "https://magonote-furukagu.stores.jp/items/6b2880be7d210a258868fb69",
     "sold": false
+  },
+  {
+    "id": "sewing-table-01",
+    "name": "リメイクミシン脚テーブル",
+    "unlisted": true,
+    "note": "",
+    "size": {
+      "w": 89,
+      "d": 41,
+      "h": 76
+    },
+    "model": "model.glb",
+    "iosModel": "model.usdz",
+    "poster": "poster.jpg",
+    "video": "video.mp4",
+    "videoPoster": "video.jpg",
+    "storesUrl": "https://magonote-furukagu.stores.jp/items/6b288f56ef5c1677360d0eb8",
+    "sold": false
   }
 ]
