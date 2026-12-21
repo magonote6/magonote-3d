@@ -67,5 +67,23 @@
     "videoPoster": "video.jpg",
     "storesUrl": "https://magonote-furukagu.stores.jp/items/6b288f56ef5c1677360d0eb8",
     "sold": false
+  },
+  {
+    "id": "desk-01",
+    "name": "素敵な取っ手の机",
+    "unlisted": true,
+    "note": "",
+    "size": {
+      "w": 84,
+      "d": 54,
+      "h": 74
+    },
+    "model": "model.glb",
+    "iosModel": "model.usdz",
+    "poster": "poster.jpg",
+    "video": "video.mp4",
+    "videoPoster": "video.jpg",
+    "storesUrl": "https://magonote-furukagu.stores.jp/items/6b2896c61dc0f711e83e3c9e",
+    "sold": false
   }
 ]
