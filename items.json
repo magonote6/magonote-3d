@@ -31,5 +31,23 @@
     "videoPoster": "",
     "storesUrl": "",
     "sold": false
+  },
+  {
+    "id": "bookshelf-01",
+    "name": "ガラス戸の本棚",
+    "unlisted": true,
+    "note": "",
+    "size": {
+      "w": 66,
+      "d": 26.5,
+      "h": 104
+    },
+    "model": "model.glb",
+    "iosModel": "model.usdz",
+    "poster": "poster.jpg",
+    "video": "video.mp4",
+    "videoPoster": "video.jpg",
+    "storesUrl": "https://magonote-furukagu.stores.jp/items/6b2880be7d210a258868fb69",
+    "sold": false
   }
 ]
