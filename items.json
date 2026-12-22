@@ -35,7 +35,6 @@
   {
     "id": "bookshelf-01",
     "name": "ガラス戸の本棚",
-    "unlisted": true,
     "note": "",
     "size": {
       "w": 66,
@@ -53,7 +52,6 @@
   {
     "id": "sewing-table-01",
     "name": "リメイクミシン脚テーブル",
-    "unlisted": true,
     "note": "",
     "size": {
       "w": 89,
@@ -71,7 +69,6 @@
   {
     "id": "desk-01",
     "name": "素敵な取っ手の机",
-    "unlisted": true,
     "note": "",
     "size": {
       "w": 84,
